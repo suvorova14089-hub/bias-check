@@ -1,0 +1,3970 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiasCheck — K-pop Quiz</title>
+
+    <style>
+
+        /* =====================================
+           COLORS AND BACKGROUND
+        ===================================== */
+
+        :root {
+            --accent: #ff9bdb;
+            --accent2: #bba2ff;
+            --background1: #482277;
+            --background2: #a23f7b;
+            --text: #fff9ff;
+            --muted: #ded0ed;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            color: var(--text);
+            isolation: isolate;
+
+            background:
+                radial-gradient(
+                    circle at 12% 15%,
+                    var(--accent2),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 90% 85%,
+                    var(--accent),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    135deg,
+                    var(--background1),
+                    var(--background2)
+                );
+
+            background-attachment: fixed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =====================================
+           FLOATING BACKGROUND DECORATIONS
+        ===================================== */
+
+        #decorations {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #decorations::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.22;
+
+            background-image:
+                radial-gradient(
+                    circle,
+                    white 2px,
+                    transparent 3px
+                );
+
+            background-size: 45px 45px;
+        }
+
+        body[data-pattern="grid"] #decorations::before {
+            background-image:
+                linear-gradient(
+                    #ffffff65 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    #ffffff65 1px,
+                    transparent 1px
+                );
+
+            background-size: 45px 45px;
+        }
+
+        body[data-pattern="waves"] #decorations::before {
+            background:
+                repeating-radial-gradient(
+                    ellipse at 90% 100%,
+                    transparent 0 30px,
+                    #ffffff60 31px 33px,
+                    transparent 34px 60px
+                );
+        }
+
+        body[data-pattern="rays"] #decorations::before {
+            background:
+                repeating-conic-gradient(
+                    from 20deg at 85% 100%,
+                    transparent 0deg 15deg,
+                    #ffffff55 16deg 25deg,
+                    transparent 26deg 40deg
+                );
+        }
+
+        body[data-pattern="dots"] #decorations::before {
+            background-image:
+                radial-gradient(
+                    circle,
+                    white 4px,
+                    transparent 5px
+                );
+
+            background-size: 50px 50px;
+        }
+
+        .sticker {
+            position: absolute;
+            font-size: 55px;
+            opacity: 0.55;
+            color: var(--accent);
+            animation: floating 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes floating {
+            from {
+                transform: translateY(0) rotate(-12deg);
+            }
+
+            to {
+                transform: translateY(-22px) rotate(12deg);
+            }
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ===================================== */
+
+        header {
+            text-align: center;
+            padding: 27px 15px 12px;
+        }
+
+        header h1 {
+            font-size: 37px;
+            letter-spacing: 4px;
+            text-shadow: 0 5px 20px #28153870;
+            margin: 0;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: white;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        main {
+            max-width: 750px;
+            width: 100%;
+            padding: 20px;
+            margin: auto;
+        }
+
+        .card {
+            background: linear-gradient(
+                145deg,
+                #21152fee,
+                #30213cee
+            );
+
+            border: 1px solid #ffffff50;
+            border-radius: 28px;
+            padding: 32px;
+
+            box-shadow: 0 20px 55px #21102d60;
+
+            backdrop-filter: blur(15px);
+
+            animation: appear 0.3s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 29px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 22px 0 8px;
+        }
+
+        input,
+        select {
+            font: inherit;
+            color: white;
+            background: #171020;
+            border: 1px solid #ffffff45;
+            border-radius: 13px;
+            padding: 15px;
+            width: 100%;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #ffffff15;
+        }
+
+        input::placeholder {
+            color: #b09abf;
+        }
+
+        /* =====================================
+           ARTIST THEME PREVIEW
+        ===================================== */
+
+        #themePreview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px 13px;
+            background: #ffffff0c;
+            border: 1px solid #ffffff25;
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .swatches {
+            display: flex;
+            gap: 5px;
+        }
+
+        .swatches i {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .swatches i:nth-child(2) {
+            background: var(--accent2);
+        }
+
+        .swatches i:nth-child(3) {
+            background: var(--background2);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 14px;
+        }
+
+        .suggestions button {
+            padding: 8px 11px;
+            border: 1px solid #ffffff35;
+            border-radius: 20px;
+            background: #ffffff0c;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:disabled {
+            cursor: default;
+        }
+
+        .primary {
+            display: block;
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #21152f;
+
+            background: linear-gradient(
+                110deg,
+                var(--accent),
+                var(--accent2)
+            );
+
+            margin-top: 20px;
+
+            box-shadow: 0 6px 20px #00000025;
+        }
+
+        .primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .secondary {
+            width: 100%;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid #ffffff40;
+            border-radius: 13px;
+            padding: 13px;
+            margin-top: 12px;
+        }
+
+        .secondary:hover,
+        .suggestions button:hover {
+            color: white;
+            background: #ffffff20;
+        }
+
+        .green {
+            color: #8bf6ba;
+        }
+
+        .red {
+            color: #ff9bad;
+        }
+
+        .rules {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* =====================================
+           QUESTION SCREEN
+        ===================================== */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .stats > div,
+        .result-grid > div {
+            background: #181126;
+            border: 1px solid #ffffff22;
+            border-radius: 15px;
+            padding: 14px 6px;
+            text-align: center;
+        }
+
+        .stats small,
+        .result-grid small {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .stats strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 23px;
+        }
+
+        .stats > div:nth-child(2) {
+            border-color: var(--accent);
+        }
+
+        #score {
+            color: var(--accent);
+        }
+
+        #roundLabel {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #141020;
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+
+            background: linear-gradient(
+                90deg,
+                var(--accent),
+                var(--accent2)
+            );
+
+            transition: width 0.3s ease;
+        }
+
+        #questionText {
+            font-size: 23px;
+            line-height: 1.4;
+            margin: 28px 0 22px;
+        }
+
+        #answers {
+            display: grid;
+            gap: 12px;
+        }
+
+        .answer-button,
+        .artist-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: #ffffff0e;
+            color: white;
+            border: 1px solid #ffffff35;
+            border-radius: 14px;
+            font-size: 15px;
+            text-align: left;
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .artist-button {
+            margin-top: 10px;
+        }
+
+        .answer-letter {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #ffffff15;
+            color: var(--accent2);
+            font-weight: bold;
+        }
+
+        .answer-button:not(:disabled):hover,
+        .artist-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background: #ffffff20;
+        }
+
+        .answer-button.correct {
+            background: #19513d;
+            border-color: #8bf6ba;
+            color: #dbffe9;
+            animation: bounce 0.3s ease;
+        }
+
+        .answer-button.wrong {
+            background: #64283f;
+            border-color: #ff9bad;
+            color: #ffe2e8;
+            animation: shake 0.3s ease;
+        }
+
+        .answer-button.correct .answer-letter {
+            background: #8bf6ba;
+            color: #17412e;
+        }
+
+        .answer-button.wrong .answer-letter {
+            background: #ff9bad;
+            color: #64283f;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.025);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .score-pop {
+            animation: bounce 0.3s ease;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        a {
+            color: var(--accent2);
+        }
+
+        #sourceLink {
+            display: inline-block;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* =====================================
+           RESULTS SCREEN
+        ===================================== */
+
+        .final-score-box {
+            text-align: center;
+            margin: 25px 0;
+            padding: 25px;
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            background: #ffffff0e;
+        }
+
+        .final-score-box small {
+            color: var(--muted);
+            letter-spacing: 2px;
+        }
+
+        #finalScore {
+            color: var(--accent);
+            font-size: 63px;
+            margin: 6px 0;
+            text-shadow: 0 0 30px #ffffff25;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin: 20px 0;
+        }
+
+        .result-grid h3 {
+            font-size: 21px;
+            margin: 10px 0;
+        }
+
+        #accuracy,
+        #resultTopic,
+        #retrySummary {
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        details {
+            margin: 24px 0;
+            padding: 15px;
+            border-radius: 12px;
+            background: #171020;
+        }
+
+        summary {
+            cursor: pointer;
+        }
+
+        .review-item {
+            border-bottom: 1px solid #ffffff20;
+            padding: 15px 0;
+            font-size: 13px;
+        }
+
+        .review-item p {
+            margin: 7px 0;
+        }
+
+        /* =====================================
+           CONFETTI
+        ===================================== */
+
+        .confetti {
+            position: fixed;
+            z-index: 1000;
+            width: 8px;
+            height: 12px;
+            border-radius: 3px;
+            pointer-events: none;
+
+            animation: burst 0.9s ease-out forwards;
+        }
+
+        @keyframes burst {
+            from {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            to {
+                opacity: 0;
+
+                transform:
+                    translate(var(--dx), var(--dy))
+                    rotate(var(--rotation));
+            }
+        }
+
+        /* LOADING SCREEN */
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #ffffff25;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            margin: 10px auto 25px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #loading,
+        #notice,
+        #retryScreen {
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 12px;
+            color: white;
+        }
+
+        @media (max-width: 500px) {
+
+            main {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 21px;
+                border-radius: 20px;
+            }
+
+            .stats strong,
+            .result-grid h3 {
+                font-size: 17px;
+            }
+
+            #questionText {
+                font-size: 20px;
+            }
+
+            .sticker {
+                font-size: 35px;
+                opacity: 0.3;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .sticker,
+            .confetti,
+            .answer-button,
+            .score-pop {
+                animation: none !important;
+            }
+
+            .confetti {
+                display: none;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div id="decorations" aria-hidden="true"></div>
+
+    <header>
+        <h1>BIAS<span>CHECK</span> ✦</h1>
+        <p>K-POP QUIZ BUILDER</p>
+    </header>
+
+    <main>
+
+        <!-- QUIZ SETUP -->
+
+        <section id="setup" class="card">
+
+            <h2>How well do you know your bias?</h2>
+
+            <p class="subtitle">
+                Choose your favorite group or idol and test
+                your fan knowledge!
+            </p>
+
+            <form id="setupForm">
+
+                <label for="topic">
+                    K-pop group or member
+                </label>
+
+                <input
+                    id="topic"
+                    type="text"
+                    placeholder="Felix, Leehan, Stray Kids..."
+                    autocomplete="off"
+                    required
+                >
+
+                <div id="themePreview">
+
+                    <span id="themeName">
+                        ✦ Artist theme preview
+                    </span>
+
+                    <div class="swatches">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+
+                </div>
+
+                <div class="suggestions">
+                    <button type="button" data-topic="Stray Kids">
+                        Stray Kids
+                    </button>
+
+                    <button type="button" data-topic="BOYNEXTDOOR">
+                        BOYNEXTDOOR
+                    </button>
+
+                    <button type="button" data-topic="ILLIT">
+                        ILLIT
+                    </button>
+
+                    <button type="button" data-topic="Felix">
+                        Felix
+                    </button>
+
+                    <button type="button" data-topic="Leehan">
+                        Leehan
+                    </button>
+                </div>
+
+                <label for="mode">Quiz Type</label>
+
+                <select id="mode">
+                    <option value="auto">Automatically detect</option>
+                    <option value="member">Member Only — Memes and Facts</option>
+                    <option value="group">Group Only — Group Trivia</option>
+                </select>
+
+                <label for="difficulty">Difficulty</label>
+
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="mid">Mid</option>
+                    <option value="hard">Hard</option>
+                </select>
+
+                <label for="questionCount">
+                    Number of Questions
+                </label>
+
+                <input
+                    type="number"
+                    id="questionCount"
+                    min="1"
+                    max="30"
+                    value="10"
+                    required
+                >
+
+                <div class="rules">
+                    <span class="green">Correct: +300</span>
+                    <span class="red">Wrong: −200</span>
+                </div>
+
+                <button type="submit" class="primary">
+                    Generate Quiz ✦
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- LOADING -->
+
+        <section id="loading" class="card hidden">
+
+            <div class="spinner"></div>
+
+            <h2>Finding questions...</h2>
+
+            <p id="loadingMessage"></p>
+
+            <button class="secondary home-button">
+                Cancel
+            </button>
+
+        </section>
+
+        <!-- SELECT ARTIST -->
+
+        <section id="artistSelection" class="card hidden">
+
+            <h2>Which artist did you mean?</h2>
+
+            <div id="artistOptions"></div>
+
+            <button class="secondary home-button">
+                Back to Setup
+            </button>
+
+        </section>
+
+        <!-- NOTICE -->
+
+        <section id="notice" class="card hidden">
+
+            <h2 id="noticeTitle"></h2>
+
+            <p id="noticeMessage" class="subtitle"></p>
+
+            <button
+                id="continueButton"
+                class="primary hidden"
+            >
+                Start Quiz
+            </button>
+
+            <button class="secondary home-button">
+                Back to Setup
+            </button>
+
+        </section>
+
+        <!-- QUIZ -->
+
+        <section id="quiz" class="card hidden">
+
+            <h2 id="quizTitle"></h2>
+
+            <p id="roundLabel">FIRST ROUND</p>
+
+            <div class="stats">
+
+                <div>
+                    <small>QUESTION</small>
+                    <strong id="progress">1 / 10</strong>
+                </div>
+
+                <div>
+                    <small>POINTS</small>
+                    <strong id="score">0</strong>
+                </div>
+
+                <div>
+                    <small>TIME</small>
+                    <strong id="timer">00:00</strong>
+                </div>
+
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill"></div>
+            </div>
+
+            <h3 id="questionText"></h3>
+
+            <div id="answers"></div>
+
+            <div id="feedback"></div>
+
+            <a
+                id="sourceLink"
+                class="hidden"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Check answer source ↗
+            </a>
+
+            <button id="nextButton" class="primary hidden">
+                Next Question →
+            </button>
+
+            <button class="secondary home-button">
+                Exit Quiz
+            </button>
+
+        </section>
+
+        <!-- RETRY SCREEN -->
+
+        <section id="retryScreen" class="card hidden">
+
+            <h2>First Round Complete! ✦</h2>
+
+            <p id="retrySummary"></p>
+
+            <button id="retryButton" class="primary">
+                Retry Incorrect Questions
+            </button>
+
+            <button id="skipRetryButton" class="secondary">
+                Skip and View Results
+            </button>
+
+        </section>
+
+        <!-- RESULTS -->
+
+        <section id="results" class="card hidden">
+
+            <h2>Quiz Complete! ✦</h2>
+
+            <p id="resultTopic"></p>
+
+            <div class="final-score-box">
+
+                <small>FINAL SCORE</small>
+
+                <h1 id="finalScore">0</h1>
+
+                <p id="scoreDifference"></p>
+
+            </div>
+
+            <div class="result-grid">
+
+                <div>
+                    <small>Before Retry</small>
+                    <h3 id="beforeCorrect"></h3>
+                </div>
+
+                <div>
+                    <small>After Retry</small>
+                    <h3 id="afterCorrect"></h3>
+                </div>
+
+                <div>
+                    <small>Total Time</small>
+                    <h3 id="finalTime"></h3>
+                </div>
+
+            </div>
+
+            <p id="accuracy"></p>
+
+            <details>
+                <summary>Review Your Answers</summary>
+                <div id="reviewAnswers"></div>
+            </details>
+
+            <button class="primary home-button">
+                Create Another Quiz
+            </button>
+
+            <button id="playAgainButton" class="secondary">
+                Play This Quiz Again
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer>
+        BiasCheck · Made for K-pop fans
+    </footer>
+
+    <script>
+
+        "use strict";
+
+        const $ = id => document.getElementById(id);
+
+        const CORRECT_POINTS = 300;
+        const WRONG_POINTS = -200;
+
+        const screens = [
+            "setup",
+            "loading",
+            "artistSelection",
+            "notice",
+            "quiz",
+            "retryScreen",
+            "results"
+        ];
+
+        const levels = {
+            easy: 0,
+            mid: 1,
+            hard: 2
+        };
+
+        /* =====================================
+           QUESTION SOURCES
+        ===================================== */
+
+        const sources = {
+            faq: "https://thehoneypop.com/2022/11/29/your-guide-to-stray-kids-a-fandom-faq/",
+            wired: "https://www.wired.com/video/watch/autocomplete-interviews-stray-kids-answer-the-webs-most-searched-questions",
+            cosmo: "https://www.cosmopolitan.com/videos/stray-kids-it-s-chaotic-speaking-vlog/",
+            gq: "https://www.gq.com/video/watch/gq-10-essentials-stray-kids",
+            pudding: "https://www.koreaboo.com/news/stray-kids-lee-know-viral-japanese-pudding-adorable-reaction/",
+            cake: "https://www.koreaboo.com/stories/stray-kids-han-accidentally-dropped-cake-reactions/",
+            baseball: "https://www.soompi.com/article/1214079wpp/stray-kids-members-talk-pre-debut-including-dancing-bts-pitching-pro-baseball-game",
+            twilight: "https://www.koreaboo.com/news/stray-kids-seungmin-receives-praise-twilight-like-baseball-pitch-mlb-game/",
+            lamp: "https://www.koreaboo.com/stories/stray-kids-in-can-even-make-friends-lamp/",
+            shoes: "https://www.soompi.com/article/1345419wpp/stray-kids-talks-about-their-ideal-concert-where-they-see-themselves-in-10-years-and-more",
+            sneakers: "https://www.wkorea.com/2024/05/23/%EC%8B%9C%EA%B0%84%EC%9D%98-%EA%B2%BD%EA%B3%84-%EC%86%8D-%EB%B9%9B%EB%82%98%EB%8A%94-%EC%95%84%EC%9D%B4%EC%97%94/",
+            bndFunny: "https://magazine.weverse.io/article/view/1439?lang=en",
+            illitFunny: "https://magazine.weverse.io/article/view/1515?lang=en",
+            nme: "https://www.nme.com/features/boynextdoor-30-questions-3463252",
+            replay: "https://straykidsshop.com/collections/digitals/products/skz-replay-digital-album",
+            hop: "https://straykidsshop.com/products/hop-digital-album"
+        };
+
+        function getSource(key) {
+
+            if (sources[key]) return sources[key];
+
+            if (/^\d+$/.test(key)) {
+
+                return `https://magazine.weverse.io/article/view/${key}?lang=en`;
+            }
+
+            return key;
+        }
+
+        /* =====================================
+           MEMBER-ONLY QUESTION BANK
+
+           FORMAT:
+           Difficulty | Category | Question |
+           Correct Answer | Wrong Answers | Source
+
+           No group trivia is used in this bank.
+        ===================================== */
+
+        const memberData = {
+
+            "Bang Chan": `
+easy|meme|Which word is Bang Chan's Australian pronunciation associated with in memes?|Naur (no)|Howdy|Yikes|Cheers|faq
+mid|meme|What nickname did fans give the wall behind Bang Chan during his livestreams?|Wally|Rocky|Buddy|Sunny|faq
+easy|pet|What is Bang Chan's dog called?|Berry|Cookie|Milo|Biscuit|wired
+`,
+
+            "Lee Know": `
+easy|meme|Which Japanese dessert prompted a viral reaction from Lee Know?|Pudding|Dango|Taiyaki|Mochi|pudding
+easy|pet|How many cats does Lee Know have?|3|1|2|4|wired
+mid|hobby|What did Lee Know mention cooking during his autocomplete interview?|Lamb ribs and pasta|Sushi and ramen|Pancakes and waffles|Pizza and salad|wired
+`,
+
+            "Changbin": `
+mid|funny|Which guessing-game challenge did Changbin take part in during a Cosmopolitan interview?|Mind reading|Juggling|Magic tricks|Ventriloquism|cosmo
+mid|personal|What recovery item did Changbin show during his GQ essentials interview?|Massage ball|Jump rope|Resistance band|Yoga block|gq
+`,
+
+            "Hyunjin": `
+easy|hobby|Which creative hobby does Hyunjin enjoy?|Drawing and painting|Knitting|Woodworking|Pottery|gq
+mid|pet|What is Hyunjin's dog called?|Kkami|Berry|Mochi|Bori|wired
+hard|pet|What breed did Hyunjin describe his dog as?|Long-haired Chihuahua|Beagle|Shiba Inu|Golden retriever|wired
+`,
+
+            "Han": `
+easy|funny|What dessert did Han accidentally drop in a funny clip?|Cake|Ice cream|Donut|Chocolate bar|cake
+mid|funny|Which vocal trick did Han demonstrate during a Cosmopolitan interview?|Beatboxing|Yodeling|Opera singing|Whistling|cosmo
+`,
+
+            "Felix": `
+easy|meme|What baked treat is Felix famously associated with?|Brownies|Croissants|Pretzels|Macarons|faq
+mid|meme|What was Felix holding during the memorable Oi Felix livestream clip?|Ramen|Popcorn|Pizza|Toast|faq
+`,
+
+            "Seungmin": `
+easy|hobby|Which sport did Seungmin once dream of playing professionally?|Baseball|Basketball|Tennis|Soccer|baseball
+hard|personal|For which baseball team did Seungmin throw a ceremonial pitch as a child?|SK Wyverns|Doosan Bears|LG Twins|Kia Tigers|baseball
+mid|meme|Which movie's baseball scene did fans compare Seungmin's 2024 pitch to?|Twilight|High School Musical|The Hunger Games|Harry Potter|twilight
+`,
+
+            "I.N": `
+mid|funny|Which object did I.N jokingly turn to during a Young Hollywood interview?|A lamp|A mirror|A microphone|A clock|lamp
+mid|fashion|What color shoes did I.N say he recently bought in a 2019 interview?|Pink|Orange|Green|Silver|shoes
+easy|fashion|Which footwear did I.N say he prefers to dress shoes?|Sneakers|Sandals|Slippers|Loafers|sneakers
+`,
+
+            "Sungho": `
+mid|hobby|Which instrument did Sungho play in middle school?|Guitar|Drums|Violin|Trumpet|766
+hard|favorites|What part of a movie fascinates Sungho more than the plot?|Cinematography|Costume credits|Soundtrack sales|Opening titles|766
+easy|hobby|Which artistic activities does Sungho enjoy?|Drawing and visiting exhibitions|Playing golf|Collecting stamps|Making jewelry|766
+mid|hobby|What does Sungho save on his Pinterest board?|Architecture illustrations and movie posters|Cake recipes|Sneaker designs|Soccer statistics|766
+mid|talent|What type of vocal notes did Sungho describe singing?|High notes|Beatbox sounds|Spoken narration|Low bass growls|766
+`,
+
+            "Riwoo": `
+mid|fashion|What does Riwoo prioritize when choosing clothes for an active day?|Comfort|Formal tailoring|Matching shoes|Heavy accessories|768
+mid|personal|What MBTI type did Riwoo report in his 2023 interview?|ISFP|ENTJ|ENFP|INTP|768
+easy|pet|What is Riwoo's dog called?|Daebak|Koni|Mandu|Dubu|bndFunny
+mid|hobby|What was Riwoo interested in becoming before dancing?|A professional athlete|A chef|A novelist|A veterinarian|768
+hard|talent|In which school grade did Riwoo begin dance lessons?|Fifth grade|Second grade|Seventh grade|Ninth grade|768
+`,
+
+            "Jaehyun": `
+mid|funny|What does Jaehyun do to make people laugh when the cameras are not focused on him?|Makes funny faces|Pretends to sleep|Juggles coins|Speaks in rhyme|1087
+easy|individual|Which music program did Jaehyun personally host?|M COUNTDOWN|Music Bank|Show! Music Core|Inkigayo|1087
+easy|favorites|Which two music genres did Jaehyun name as favorites in an NME interview?|Hip-hop and reggae|Classical and jazz|Country and folk|Metal and techno|nme
+mid|hobby|How does Jaehyun prepare his expressions for a photoshoot?|Researches the concept beforehand|Watches cooking tutorials|Practices calligraphy|Reads sports news|1087
+`,
+
+            "Taesan": `
+hard|favorites|Which novel did Taesan mention enjoying in a 2023 interview?|The Inconvenient Convenience Store|Almond|Before the Coffee Gets Cold|The Little Prince|775
+mid|hobby|What water sport did Taesan keep trying until he improved?|Surfing|Water skiing|Kayaking|Diving|1090
+easy|favorites|Which music genre does Taesan especially love?|Rock|Opera|Country|Disco|1210
+mid|personal|Which classic band did Taesan's father play for him as a child?|The Beatles|ABBA|Queen|Fleetwood Mac|775
+hard|hobby|What does Taesan enjoy doing when reading novels?|Imagining characters and their surroundings|Writing book reviews|Counting every page|Illustrating the cover|775
+`,
+
+            "Leehan": `
+hard|funny|Which actor's smile did Leehan practice in the mirror?|Andrew Garfield|Tom Holland|Ryan Reynolds|Chris Evans|773
+mid|favorites|Which movie inspired Leehan's scene involving a mirror and styling his hair?|Home Alone|Elf|Matilda|The Princess Diaries|773
+easy|hobby|What animal is Leehan known for keeping as a hobby?|Fish|Hamsters|Parrots|Rabbits|773
+hard|hobby|Which natural setting did Leehan describe recreating in his aquarium?|Amazon River|Sahara Desert|Arctic Ocean|Mount Everest|773
+mid|pet|What is Leehan's dog called?|Koni|Daebak|Cookie|Bori|bndFunny
+`,
+
+            "Woonhak": `
+mid|meme|What did Woonhak insist nobody could stop him from doing in his first-pitch joke?|Throwing a ceremonial baseball pitch|Entering a cooking contest|Running a marathon|Winning a chess match|bndFunny
+mid|funny|Why did Woonhak miss his first scheduled audition at his dance academy?|He overslept|He went to the wrong building|He forgot his shoes|His phone died|771
+hard|funny|What did Woonhak say he would not really shout while alone in a bathroom?|I like you!|I won!|Happy birthday!|Surprise!|771
+mid|talent|What skill did Woonhak decide to learn to improve as a musician?|Composing music|Playing trumpet|Learning opera|Making music videos|771
+mid|personal|How did Woonhak describe himself as a student?|Always putting his hand up|Always sleeping|Never speaking|Always forgetting homework|771
+`,
+
+            "Yunah": `
+easy|funny|Which acrobatic move does Yunah spontaneously do to liven things up?|Cartwheel|Backflip|Handstand walk|Somersault|illitFunny
+mid|funny|What did Yunah jokingly suggest could double as a face-washing tool?|A toothbrush|A hairbrush|A spoon|A sock|illitFunny
+hard|meme|Which nickname was mentioned in Yunah's interview about a T-ARA dance challenge?|Roh Soojong|Roh Sunshine|Yunah Bear|Miss Cartwheel|1498
+`,
+
+            "Minju": `
+easy|hobby|Which video game does Minju particularly enjoy?|League of Legends|Minecraft|Animal Crossing|The Sims|illitFunny
+mid|funny|Which nickname is associated with Minju wearing uncomfortable reflexology slippers?|No Pain Princess|Ice Princess|Sleepy Princess|Dance Princess|illitFunny
+hard|gaming|Which League of Legends champion did Minju have a particularly high mastery score with?|Katarina|Ahri|Jinx|Lux|illitFunny
+mid|favorites|What movie genre does Minju enjoy without getting easily frightened?|Horror|Romantic comedy|Silent film|Western|illitFunny
+`,
+
+            "Moka": `
+easy|hobby|Which type of camera is Moka particularly fond of?|Digital camera|Film cinema camera|Drone camera|Underwater camera|1607
+mid|funny|Which cheek pose did Moka share as a photography tip?|Puffing up her cheeks|Covering her cheeks|Pinching one cheek|Putting stickers on her cheeks|1607
+hard|gaming|What secret role did Moka play in Goose Goose Duck?|Spy Duck|Canadian Goose|Pelican|Detective Goose|illitFunny
+mid|talent|What did Moka do with friends from her dance academy?|Entered local dance contests|Recorded a podcast|Joined a theater troupe|Played in a rock band|1073
+`,
+
+            "Wonhee": `
+easy|hobby|Which beauty-related activities did Wonhee discuss in an interview?|Makeup and nail art|Pottery and sculpture|Fashion sewing|Hairdressing|1375
+mid|funny|Which costumed animal did Wonhee manage to outsmart in an elevator?|Tiger|Panda|Bear|Lion|illitFunny
+mid|meme|Which nickname did Wonhee earn during a balloon-popping game?|Won-sniper|Won-racer|Won-ninja|Won-chef|illitFunny
+hard|personal|Which school responsibility did Wonhee previously have?|Class sports leader|Class treasurer|Library monitor|Newspaper editor|illitFunny
+mid|hobby|Which photography equipment did Wonhee say she is into?|Digital cameras|Drones|Polaroid printers|Film projectors|1501
+`,
+
+            "Iroha": `
+easy|talent|Which dance style did Iroha describe as her specialty?|Hip hop|Ballet|Flamenco|Tap|1496
+mid|funny|What costume did Iroha choose as a disguise in an escape challenge?|Duck|Penguin|Dinosaur|Rabbit|illitFunny
+hard|funny|What did Iroha tell a screaming ghost to do in a haunted-school episode?|Stop|Dance|Sing|Smile|illitFunny
+hard|favorites|Which dance competition inspired Iroha to look up more dancers?|World of Street Woman Fighter|Dance Moms|Street Dance of China|Dancing with the Stars|1496
+mid|personal|What item did Iroha find that reminded her of a hotel's scent?|Hand cream|Shampoo|Soap|Candle|1496
+`
+        };
+
+        /* =====================================
+           SOLO SONGS
+        ===================================== */
+
+        const soloSongs = {
+            "Bang Chan": ["Connected", "Railway"],
+            "Lee Know": ["Limbo", "Youth"],
+            "Changbin": ["DOODLE", "ULTRA"],
+            "Hyunjin": ["Love Untold", "So Good"],
+            "Han": ["RUN", "Hold my hand"],
+            "Felix": ["Deep end", "Unfair"],
+            "Seungmin": ["Stars and Raindrops", "As we are"],
+            "I.N": ["Hug Me", "HALLUCINATION"]
+        };
+
+        const extraSolos = {
+
+            "Bang Chan": [
+                "i hate to admit",
+                "Limbo",
+                "RUN",
+                "Deep end"
+            ],
+
+            "Han": [
+                "Close and I GOT IT",
+                "Connected and Railway",
+                "Limbo and Youth",
+                "Love Untold and So Good"
+            ],
+
+            "Hyunjin": [
+                "miss you and ice.cream",
+                "Connected and Railway",
+                "Close and I GOT IT",
+                "Limbo and Youth"
+            ]
+        };
+
+        /* =====================================
+           GROUP DATABASE
+        ===================================== */
+
+        const groups = {
+
+            "Stray Kids": {
+
+                aliases: ["SKZ", "Stray Kidz"],
+
+                company: "JYP Entertainment",
+
+                debut: "2018",
+
+                fandom: "STAY",
+
+                members: [
+                    "Bang Chan", "Lee Know", "Changbin",
+                    "Hyunjin", "Han", "Felix",
+                    "Seungmin", "I.N"
+                ],
+
+                source: "https://straykids.jype.com",
+
+                albums: [
+
+                    [
+                        "I am NOT",
+                        "District 9",
+                        ["Mirror", "Awaken", "ROCK", "3rd Eye"]
+                    ],
+
+                    [
+                        "ODDINARY",
+                        "MANIAC",
+                        [
+                            "Venom", "Charmer", "Freeze",
+                            "Lonely St.", "Waiting For Us",
+                            "Muddy Water"
+                        ]
+                    ],
+
+                    [
+                        "NOEASY",
+                        "Thunderous",
+                        [
+                            "CHEESE", "DOMINO", "SSICK",
+                            "Silent Cry", "Secret Secret",
+                            "Star Lost", "Red Lights", "Surfin'"
+                        ]
+                    ],
+
+                    [
+                        "5-STAR",
+                        "S-Class",
+                        ["TOPLINE"]
+                    ],
+
+                    [
+                        "HOP",
+                        "Walkin On Water",
+                        ["Bounce Back", "U (Feat. TABLO)"]
+                    ],
+
+                    [
+                        "SKZ-REPLAY",
+                        "FAM (Korean Ver.)",
+                        [
+                            "Connected", "DOODLE", "Love Untold",
+                            "RUN", "Deep end", "Close", "I GOT IT"
+                        ]
+                    ]
+                ],
+
+                extra: `
+mid|performance|Which Mnet competition did Stray Kids win in 2021?|Kingdom: Legendary War|Road to Kingdom|Boys Planet|Peak Time|https://straykids.jype.com
+mid|unit|Which producing team includes Bang Chan, Changbin and Han?|3RACHA|DANCERACHA|VOCALRACHA|Jus2|https://straykids.jype.com
+hard|collab|Which rapper featured on TOPLINE?|Tiger JK|ZICO|PSY|Jay Park|https://straykids.jype.com
+hard|history|Which release was their first Billboard 200 number one?|ODDINARY|NOEASY|MAXIDENT|5-STAR|https://straykids.jype.com
+mid|music|Which song is the title track of GO LIVE?|God's Menu|MANIAC|Thunderous|S-Class|https://straykids.jype.com
+hard|music|Which song is the title track of IN LIFE?|Back Door|God's Menu|MIROH|Thunderous|https://straykids.jype.com
+hard|performance|Which US music festival did they headline in 2024?|Lollapalooza Chicago|Coachella|Bonnaroo|Outside Lands|https://straykids.jype.com
+`
+            },
+
+            "BOYNEXTDOOR": {
+
+                aliases: ["BND", "Boy Next Door"],
+
+                company: "KOZ Entertainment",
+
+                debut: "2023",
+
+                fandom: "ONEDOOR",
+
+                members: [
+                    "Sungho", "Riwoo", "Jaehyun",
+                    "Taesan", "Leehan", "Woonhak"
+                ],
+
+                source: "https://kozofficial.com/artist/discography/BOYNEXTDOOR",
+
+                albums: [
+
+                    [
+                        "WHO!",
+                        "One and Only",
+                        ["Serenade", "But I Like You"]
+                    ],
+
+                    [
+                        "WHY..",
+                        "But Sometimes",
+                        ["Crying"]
+                    ],
+
+                    [
+                        "HOW?",
+                        "Earth, Wind & Fire",
+                        [
+                            "OUR", "Amnesia",
+                            "So let's go see the stars",
+                            "l i f e i s c o o l",
+                            "Dear. My Darling"
+                        ]
+                    ],
+
+                    [
+                        "19.99",
+                        "Nice Guy",
+                        [
+                            "Dangerous", "Gonna Be A Rock",
+                            "SKIT", "20", "Call Me"
+                        ]
+                    ],
+
+                    [
+                        "No Genre",
+                        "I Feel Good",
+                        [
+                            "123-78", "Step By Step",
+                            "Next Mistake", "IF I SAY, I LOVE YOU"
+                        ]
+                    ]
+                ],
+
+                extra: `
+easy|identity|What does the name BOYNEXTDOOR refer to?|The boys next door|A school dance team|A music studio|A neighborhood band|https://kozofficial.com
+mid|company|Who founded KOZ Entertainment?|ZICO|PSY|J.Y. Park|Bang Si-hyuk|https://kozofficial.com
+mid|history|Which release completes the first-love trilogy?|HOW?|19.99|No Genre|WHY..|https://kozofficial.com
+hard|music|What is the opening track of HOW?|OUR|Amnesia|Serenade|Dear. My Darling|https://kozofficial.com
+mid|music|Which song from 19.99 has an English version?|Nice Guy|Dangerous|Call Me|Gonna Be A Rock|https://kozofficial.com
+hard|credits|Which trio helped write and compose Dangerous?|Jaehyun, Taesan and Woonhak|Sungho, Riwoo and Leehan|Jaehyun, Riwoo and Sungho|Leehan, Taesan and Riwoo|https://kozofficial.com
+hard|concept|Which is an official No Genre photo concept version?|No Matter|No Love|No Time|No Rules|https://kozofficial.com
+mid|history|What was their first digital single?|IF I SAY, I LOVE YOU|One and Only|Nice Guy|I Feel Good|https://kozofficial.com
+hard|music|Which song closes the original Korean version of 19.99?|Call Me|20|Dangerous|Gonna Be A Rock|https://kozofficial.com
+`
+            },
+
+            "ILLIT": {
+
+                aliases: ["I'LL-IT", "Ill-it"],
+
+                company: "BELIFT LAB",
+
+                debut: "2024",
+
+                fandom: "GLLIT",
+
+                members: [
+                    "Yunah", "Minju", "Moka",
+                    "Wonhee", "Iroha"
+                ],
+
+                source: "https://beliftlab.com/artist/discography/ILLIT",
+
+                albums: [
+
+                    [
+                        "SUPER REAL ME",
+                        "Magnetic",
+                        [
+                            "My World",
+                            "Midnight Fiction",
+                            "Lucky Girl Syndrome"
+                        ]
+                    ],
+
+                    [
+                        "I'LL LIKE YOU",
+                        "Cherish (My Love)",
+                        [
+                            "I'll Like You",
+                            "IYKYK (If You Know You Know)",
+                            "Pimple",
+                            "Tick-Tack"
+                        ]
+                    ],
+
+                    [
+                        "bomb",
+                        "Do the Dance",
+                        [
+                            "little monster",
+                            "jellyous",
+                            "oops!",
+                            "bamsopoong"
+                        ]
+                    ],
+
+                    [
+                        "NOT CUTE ANYMORE",
+                        "NOT CUTE ANYMORE",
+                        []
+                    ]
+                ],
+
+                extra: `
+easy|history|Which survival show formed ILLIT?|R U Next?|Girls Planet 999|I-LAND|Produce 48|https://gllit.tv/about
+mid|identity|The name ILLIT combines I WILL with which pronoun?|It|Me|Us|You|https://beliftlab.com
+mid|concept|Which two versions of SUPER REAL ME had official concept films?|REAL ME and SUPER ME|ME and YOU|DREAM and REALITY|DAY and NIGHT|https://beliftlab.com
+hard|music|Which song opens SUPER REAL ME?|My World|Magnetic|Lucky Girl Syndrome|Midnight Fiction|https://beliftlab.com
+hard|music|Which I'LL LIKE YOU track is described as 2-step garage?|IYKYK (If You Know You Know)|Pimple|Tick-Tack|Cherish (My Love)|https://beliftlab.com
+mid|music|Which SUPER REAL ME track had a separate music video alongside Magnetic?|Lucky Girl Syndrome|My World|Midnight Fiction|Tick-Tack|https://beliftlab.com
+hard|history|What was ILLIT's first original Japanese song?|Almond Chocolate|Magnetic|Cherish (My Love)|jellyous|https://prtimes.jp/main/html/rd/p/000000642.000045862.html
+hard|credits|Which musician contributed to Almond Chocolate?|Nakajin|ZICO|Tiger JK|Bang Chan|https://prtimes.jp/main/html/rd/p/000000642.000045862.html
+hard|concept|Which mini album explores the excitement of a first date?|bomb|SUPER REAL ME|I'LL LIKE YOU|No Genre|https://beliftlab.com
+mid|performance|What was the name of ILLIT's first live tour announced in Japan?|PRESS START|MANIAC|The Action|Dream Show|https://prtimes.jp/main/html/rd/p/000000642.000045862.html
+hard|music|Which title track is described as reggae-infused pop?|NOT CUTE ANYMORE|Magnetic|Cherish (My Love)|Do the Dance|https://beliftlab.com
+`
+            }
+        };
+
+        /* =====================================
+           ARTIST NAME ALIASES
+        ===================================== */
+
+        const memberAliases = {
+
+            "Bang Chan": ["Bangchan", "Christopher Bang"],
+
+            "Lee Know": ["Lee Minho", "Lee Min Ho"],
+
+            "Han": ["Han Jisung", "Han Ji Sung"],
+
+            "Felix": ["Lee Felix", "Lee Yongbok", "Yongbok"],
+
+            "I.N": ["IN", "Jeongin", "Yang Jeongin"],
+
+            "Jaehyun": ["Myung Jaehyun", "Myung Jae Hyun"],
+
+            "Woonhak": ["Kim Woonhak"],
+
+            "Minju": ["Park Minju"],
+
+            "Wonhee": ["Lee Wonhee"],
+
+            "Yunah": ["Noh Yunah"],
+
+            "Iroha": ["Hokazono Iroha"]
+        };
+
+        /* =====================================
+           ARTIST THEMES
+
+           Theme name, accents, backgrounds,
+           decoration, pattern
+        ===================================== */
+
+        const themes = {
+
+            "": [
+                "Candy Pop",
+                "#ff9bdb", "#bba2ff",
+                "#482277", "#a23f7b",
+                "✦", "dots"
+            ],
+
+            "Stray Kids": [
+                "Crimson Stage",
+                "#ff5c79", "#ffb45e",
+                "#251326", "#8c183b",
+                "⚡", "rays"
+            ],
+
+            "BOYNEXTDOOR": [
+                "Sunny Neighborhood",
+                "#ffda77", "#79eedb",
+                "#075a72", "#4caa86",
+                "☀", "grid"
+            ],
+
+            "ILLIT": [
+                "Sugar Rush",
+                "#ff99df", "#c5b1ff",
+                "#692d92", "#c3438d",
+                "♡", "dots"
+            ],
+
+            "Bang Chan": [
+                "Midnight Neon",
+                "#7be4ff", "#a995ff",
+                "#182f68", "#5a36af",
+                "☾", "dots"
+            ],
+
+            "Lee Know": [
+                "Cat Cafe",
+                "#ffc48a", "#f89baf",
+                "#7d4159", "#bc6d52",
+                "🐾", "dots"
+            ],
+
+            "Changbin": [
+                "Cherry Bass",
+                "#ff7695", "#ffa6bc",
+                "#4d1541", "#a23666",
+                "★", "rays"
+            ],
+
+            "Hyunjin": [
+                "Watercolor Dream",
+                "#ffc0dd", "#b5a5ff",
+                "#504491", "#c06c9e",
+                "✿", "waves"
+            ],
+
+            "Han": [
+                "Acorn Arcade",
+                "#c5ef83", "#ffbb78",
+                "#256952", "#96752a",
+                "✸", "grid"
+            ],
+
+            "Felix": [
+                "Sunshine Pop",
+                "#ffe18a", "#ffab70",
+                "#a04c31", "#cb842e",
+                "☀", "rays"
+            ],
+
+            "Seungmin": [
+                "Blue Home Run",
+                "#91d6ff", "#a1eccc",
+                "#234b86", "#347eae",
+                "⚾", "grid"
+            ],
+
+            "I.N": [
+                "Peach Sparkle",
+                "#ffb8a0", "#c7bbff",
+                "#8055a1", "#c26172",
+                "✶", "dots"
+            ],
+
+            "Sungho": [
+                "Gallery Lights",
+                "#e7c6ff", "#92e6e1",
+                "#454f89", "#9265aa",
+                "✧", "dots"
+            ],
+
+            "Riwoo": [
+                "Dance Floor",
+                "#8ff3da", "#c3ff86",
+                "#126667", "#247b42",
+                "♫", "grid"
+            ],
+
+            "Jaehyun": [
+                "Comic Pop",
+                "#ffde76", "#ff91bf",
+                "#7842a6", "#ca4661",
+                "★", "dots"
+            ],
+
+            "Taesan": [
+                "Rockstar Night",
+                "#a9a7ff", "#ff7fa5",
+                "#242451", "#68356f",
+                "⚡", "rays"
+            ],
+
+            "Leehan": [
+                "Aquarium Glow",
+                "#6cf4dd", "#96c9ff",
+                "#0b496d", "#137d82",
+                "🐠", "waves"
+            ],
+
+            "Woonhak": [
+                "Ballpark Party",
+                "#ffc77c", "#9ff0bc",
+                "#22765f", "#ae6431",
+                "⚾", "dots"
+            ],
+
+            "Yunah": [
+                "Pink Circus",
+                "#ff96bd", "#ffdf83",
+                "#902b71", "#b84f67",
+                "✿", "rays"
+            ],
+
+            "Minju": [
+                "Pixel Princess",
+                "#bcafff", "#78f5d5",
+                "#3e3188", "#386b9e",
+                "✦", "grid"
+            ],
+
+            "Moka": [
+                "Matcha Camera",
+                "#d6efa7", "#ffd2a8",
+                "#48784a", "#9a795a",
+                "✧", "dots"
+            ],
+
+            "Wonhee": [
+                "Tiger Candy",
+                "#ffbd78", "#ff91c9",
+                "#9c466c", "#ce7445",
+                "♡", "dots"
+            ],
+
+            "Iroha": [
+                "Dance Galaxy",
+                "#aaaaff", "#f29dec",
+                "#3b408a", "#8055b1",
+                "♫", "grid"
+            ],
+
+            "BTS": [
+                "Purple Galaxy",
+                "#d0adff", "#f1a5dd",
+                "#42216f", "#7148ad",
+                "✦", "dots"
+            ],
+
+            "BLACKPINK": [
+                "Pink Spotlight",
+                "#ff9fc5", "#f5d8e4",
+                "#2d2037", "#a42e68",
+                "♡", "rays"
+            ],
+
+            "EXO": [
+                "Crystal Nebula",
+                "#b6ddff", "#eff6ff",
+                "#263852", "#456c8b",
+                "✧", "dots"
+            ],
+
+            "KATSEYE": [
+                "Prism Pop",
+                "#a6f7df", "#ffa9e7",
+                "#32538e", "#9c4299",
+                "✦", "waves"
+            ],
+
+            "TWICE": [
+                "Peach Fizz",
+                "#ffb58e", "#ff9dcf",
+                "#954c72", "#b5634c",
+                "♡", "dots"
+            ],
+
+            "ATEEZ": [
+                "Golden Horizon",
+                "#ffc77e", "#ff9494",
+                "#513049", "#a35b2f",
+                "✸", "rays"
+            ],
+
+            "ENHYPEN": [
+                "Velvet Eclipse",
+                "#ed9ebc", "#adadff",
+                "#48234f", "#79324e",
+                "☾", "dots"
+            ],
+
+            "SEVENTEEN": [
+                "Rose Quartz Sky",
+                "#ffc5d7", "#9fc7ff",
+                "#5277a2", "#b56a91",
+                "✧", "waves"
+            ]
+        };
+
+        /* =====================================
+           UTILITY FUNCTIONS
+        ===================================== */
+
+        function normalize(text) {
+
+            return String(text || "")
+                .toLowerCase()
+                .normalize("NFKC")
+                .replace(/[^\p{L}\p{N}]/gu, "");
+        }
+
+        function shuffle(array) {
+
+            const copy = [...array];
+
+            for (let i = copy.length - 1; i > 0; i--) {
+
+                const j = Math.floor(
+                    Math.random() * (i + 1)
+                );
+
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+
+            return copy;
+        }
+
+        function unique(array) {
+
+            return [...new Map(
+
+                array.map(value => [
+                    normalize(value),
+                    String(value)
+                ])
+
+            ).values()];
+        }
+
+        function showScreen(name) {
+
+            screens.forEach(id => {
+
+                $(id).classList.toggle(
+                    "hidden",
+                    id !== name
+                );
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        /* =====================================
+           DETECT GROUP OR MEMBER
+        ===================================== */
+
+        function detectArtist(input) {
+
+            const key = normalize(input);
+
+            for (const [groupName, group] of Object.entries(groups)) {
+
+                const names = [
+                    groupName,
+                    ...group.aliases
+                ];
+
+                if (names.some(name => normalize(name) === key)) {
+
+                    return {
+                        name: groupName,
+                        group: groupName,
+                        type: "group"
+                    };
+                }
+
+                for (const member of group.members) {
+
+                    const memberNames = [
+                        member,
+                        ...(memberAliases[member] || [])
+                    ];
+
+                    const possibleNames = memberNames.flatMap(name => [
+
+                        name,
+
+                        ...names.flatMap(g => [
+                            `${name} ${g}`,
+                            `${g} ${name}`
+                        ])
+                    ]);
+
+                    if (possibleNames.some(name =>
+                        normalize(name) === key
+                    )) {
+
+                        return {
+                            name: member,
+                            group: groupName,
+                            type: "member"
+                        };
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /* =====================================
+           CHANGE THE BACKGROUND
+        ===================================== */
+
+        function applyTheme(topic) {
+
+            const found = detectArtist(topic);
+
+            const raw = topic.trim().replace(
+                /\s*\([^)]*\)$/,
+                ""
+            );
+
+            const name = found?.name ||
+
+                Object.keys(themes).find(
+                    key => normalize(key) === normalize(raw)
+                ) ||
+
+                raw;
+
+            let theme = Object.hasOwn(themes, name)
+                ? themes[name]
+                : null;
+
+            // Automatically generate a stable theme
+            // for other artists, even if they are not listed.
+
+            if (!theme) {
+
+                let hash = 2166136261;
+
+                for (const letter of normalize(name)) {
+
+                    hash = Math.imul(
+                        hash ^ letter.codePointAt(0),
+                        16777619
+                    ) >>> 0;
+                }
+
+                const hue = hash % 360;
+                const secondHue = (hue + 75) % 360;
+
+                const patterns = [
+                    "dots", "grid", "waves", "rays"
+                ];
+
+                theme = [
+
+                    "Custom Pop",
+
+                    `hsl(${hue} 90% 78%)`,
+
+                    `hsl(${secondHue} 90% 82%)`,
+
+                    `hsl(${hue} 60% 29%)`,
+
+                    `hsl(${secondHue} 60% 40%)`,
+
+                    ["✦", "♡", "♫", "✧"][hash % 4],
+
+                    patterns[hash % patterns.length]
+                ];
+            }
+
+            const [
+                label,
+                firstAccent,
+                secondAccent,
+                firstBackground,
+                secondBackground,
+                icon,
+                pattern
+            ] = theme;
+
+            const root = document.documentElement;
+
+            root.style.setProperty(
+                "--accent",
+                firstAccent
+            );
+
+            root.style.setProperty(
+                "--accent2",
+                secondAccent
+            );
+
+            root.style.setProperty(
+                "--background1",
+                firstBackground
+            );
+
+            root.style.setProperty(
+                "--background2",
+                secondBackground
+            );
+
+            document.body.dataset.pattern = pattern;
+
+            $("themeName").textContent = name
+
+                ? `${icon} ${name} · ${label}`
+
+                : "✦ Artist theme preview";
+
+            $("decorations").replaceChildren();
+
+            const positions = [
+
+                [4, 10],
+                [86, 8],
+                [5, 55],
+                [90, 47],
+                [9, 86],
+                [83, 85],
+                [27, 4],
+                [69, 94]
+            ];
+
+            positions.forEach(([left, top], index) => {
+
+                const element = document.createElement("span");
+
+                element.className = "sticker";
+
+                element.textContent = index % 3 === 0
+
+                    ? "✦"
+
+                    : icon;
+
+                element.style.left = `${left}%`;
+
+                element.style.top = `${top}%`;
+
+                element.style.animationDelay =
+                    `${-index * 0.7}s`;
+
+                $("decorations").appendChild(element);
+            });
+        }
+
+        let themeTimeout;
+
+        $("topic").addEventListener("input", () => {
+
+            clearTimeout(themeTimeout);
+
+            themeTimeout = setTimeout(() => {
+
+                applyTheme($("topic").value);
+
+            }, 180);
+        });
+
+        document.querySelectorAll("[data-topic]")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    $("topic").value = button.dataset.topic;
+
+                    applyTheme(button.dataset.topic);
+                });
+            });
+
+        applyTheme("");
+
+        /* =====================================
+           MAKE MULTIPLE-CHOICE QUESTIONS
+        ===================================== */
+
+        function makeQuestion(
+            text,
+            correct,
+            wrong,
+            difficulty,
+            category,
+            source,
+            subject,
+            type,
+            factId
+        ) {
+
+            const incorrect = unique(wrong)
+
+                .filter(answer =>
+                    normalize(answer) !== normalize(correct)
+                );
+
+            if (incorrect.length < 3) {
+                return null;
+            }
+
+            return {
+
+                text,
+
+                correct,
+
+                options: shuffle([
+                    correct,
+                    ...shuffle(incorrect).slice(0, 3)
+                ]),
+
+                difficulty,
+
+                category,
+
+                source,
+
+                subject,
+
+                type,
+
+                id: normalize(subject) + ":" +
+                    (factId || normalize(text))
+            };
+        }
+
+        function parseQuestions(data, subject, type) {
+
+            return data.trim()
+                .split("\n")
+                .filter(line => line.trim())
+                .map(line => {
+
+                    const [
+                        difficulty,
+                        category,
+                        text,
+                        correct,
+                        wrong1,
+                        wrong2,
+                        wrong3,
+                        source
+                    ] = line.split("|");
+
+                    return makeQuestion(
+                        text,
+                        correct,
+                        [wrong1, wrong2, wrong3],
+                        difficulty,
+                        category,
+                        getSource(source),
+                        subject,
+                        type
+                    );
+                })
+                .filter(Boolean);
+        }
+
+        /* =====================================
+           MEMBER-ONLY QUESTION GENERATOR
+        ===================================== */
+
+        function generateMemberQuestions(name) {
+
+            const bank = parseQuestions(
+                memberData[name] || "",
+                name,
+                "member"
+            );
+
+            if (soloSongs[name]) {
+
+                [2022, 2024].forEach((year, index) => {
+
+                    const correct = soloSongs[name][index];
+
+                    const wrong = Object.entries(soloSongs)
+
+                        .filter(([member]) =>
+                            member !== name
+                        )
+
+                        .map(([, tracks]) => tracks[index]);
+
+                    bank.push(makeQuestion(
+
+                        `Which solo song did ${name} release in ${year}?`,
+
+                        correct,
+
+                        wrong,
+
+                        index === 0 ? "mid" : "hard",
+
+                        "solo",
+
+                        index === 0
+                            ? sources.replay
+                            : sources.hop,
+
+                        name,
+
+                        "member",
+
+                        `solo-${year}`
+                    ));
+                });
+            }
+
+            if (extraSolos[name]) {
+
+                const [correct, ...wrong] = extraSolos[name];
+
+                bank.push(makeQuestion(
+
+                    name === "Bang Chan"
+
+                        ? `Which emotional solo song was performed by ${name}?`
+
+                        : `Which pair of solo songs was performed by ${name}?`,
+
+                    correct,
+
+                    wrong,
+
+                    "hard",
+
+                    "solo",
+
+                    sources.replay,
+
+                    name,
+
+                    "member"
+                ));
+            }
+
+            return bank.filter(Boolean);
+        }
+
+        /* =====================================
+           GROUP-ONLY QUESTION GENERATOR
+        ===================================== */
+
+        function generateGroupQuestions(name) {
+
+            const group = groups[name];
+
+            if (!group) return [];
+
+            const bank = [];
+
+            function add(
+                text,
+                correct,
+                wrong,
+                difficulty,
+                category,
+                factId
+            ) {
+
+                const question = makeQuestion(
+
+                    text,
+
+                    correct,
+
+                    wrong,
+
+                    difficulty,
+
+                    category,
+
+                    group.source,
+
+                    name,
+
+                    "group",
+
+                    factId
+                );
+
+                if (question) bank.push(question);
+            }
+
+            add(
+                `Which company formed ${name}?`,
+                group.company,
+                [
+                    "JYP Entertainment",
+                    "KOZ Entertainment",
+                    "BELIFT LAB",
+                    "SM Entertainment",
+                    "YG Entertainment",
+                    "KQ Entertainment"
+                ],
+                "easy",
+                "company"
+            );
+
+            add(
+                `What is ${name}'s official fandom name?`,
+                group.fandom,
+                [
+                    "STAY", "ONEDOOR", "GLLIT",
+                    "ARMY", "MOA", "BLINK"
+                ],
+                "easy",
+                "fandom"
+            );
+
+            add(
+                `In which year did ${name} officially debut?`,
+                group.debut,
+                [
+                    "2016", "2017", "2018",
+                    "2019", "2020", "2021",
+                    "2022", "2023", "2024", "2025"
+                ],
+                "easy",
+                "history"
+            );
+
+            add(
+                `How many members are in ${name}'s official lineup?`,
+                String(group.members.length),
+                ["4", "5", "6", "7", "8", "9", "10"],
+                "easy",
+                "identity"
+            );
+
+            add(
+                `Which idol is a member of ${name}?`,
+                shuffle(group.members)[0],
+                Object.keys(memberData).filter(
+                    member => !group.members.includes(member)
+                ),
+                "easy",
+                "identity",
+                "roster"
+            );
+
+            const allAlbums = unique(
+
+                Object.values(groups).flatMap(g =>
+                    g.albums.map(album => album[0])
+                )
+            );
+
+            const allSongs = unique(
+
+                Object.values(groups).flatMap(g =>
+                    g.albums.flatMap(album =>
+                        [album[1], ...album[2]]
+                    )
+                )
+            );
+
+            for (const [album, titleTrack, tracks] of group.albums) {
+
+                if (
+                    normalize(album) !== normalize(titleTrack) &&
+
+                    !(name === "BOYNEXTDOOR" && album === "WHO!")
+                ) {
+
+                    add(
+
+                        `Which song is the title track of ${album}?`,
+
+                        titleTrack,
+
+                        allSongs.filter(song =>
+                            !tracks.includes(song)
+                        ),
+
+                        "mid",
+
+                        "music",
+
+                        "title-" + normalize(album)
+                    );
+                }
+
+                for (const song of tracks) {
+
+                    const wrongAlbums = allAlbums
+                        .filter(otherAlbum => {
+
+                            if (otherAlbum === album) return false;
+
+                            const containsSong = group.albums.some(
+                                record =>
+
+                                    record[0] === otherAlbum &&
+
+                                    (
+                                        record[1] === song ||
+
+                                        record[2].includes(song)
+                                    )
+                            );
+
+                            if (containsSong) return false;
+
+                            if (
+                                name === "BOYNEXTDOOR" &&
+                                album === "WHO!" &&
+                                otherAlbum === "WHY.."
+                            ) {
+                                return false;
+                            }
+
+                            return true;
+                        });
+
+                    add(
+
+                        `Which release by ${name} includes "${song}"?`,
+
+                        album,
+
+                        wrongAlbums,
+
+                        "hard",
+
+                        "music",
+
+                        "track-" + normalize(song)
+                    );
+                }
+            }
+
+            bank.push(...parseQuestions(
+                group.extra,
+                name,
+                "group"
+            ));
+
+            return bank;
+        }
+
+        /* =====================================
+           ONLINE ARTIST SEARCH
+
+           Used for artists outside the built-in
+           question bank. Does not invent memes.
+        ===================================== */
+
+        let controller = null;
+        let buildVersion = 0;
+
+        async function wikipedia(parameters) {
+
+            const url =
+
+                "https://en.wikipedia.org/w/api.php?" +
+
+                new URLSearchParams({
+
+                    origin: "*",
+
+                    format: "json",
+
+                    formatversion: "2",
+
+                    ...parameters
+                });
+
+            const response = await fetch(url, {
+
+                signal: controller?.signal
+            });
+
+            if (!response.ok) {
+
+                throw new Error("Could not load artist information.");
+            }
+
+            const data = await response.json();
+
+            if (data.error) {
+
+                throw new Error(data.error.info);
+            }
+
+            return data;
+        }
+
+        async function findArticles(topic) {
+
+            const data = await wikipedia({
+
+                action: "query",
+
+                list: "search",
+
+                srsearch: `${topic} K-pop`,
+
+                srnamespace: 0,
+
+                srlimit: 6
+            });
+
+            return data.query?.search || [];
+        }
+
+        function detectArticleType(doc) {
+
+            const headings = [
+                ...doc.querySelectorAll("table.infobox th")
+            ].map(element =>
+                element.textContent.trim().toLowerCase()
+            );
+
+            if (headings.some(text =>
+                /^(born|birth name|date of birth)$/.test(text)
+            )) {
+                return "member";
+            }
+
+            if (headings.some(text =>
+                /^(current members|members|past members)$/.test(text)
+            )) {
+                return "group";
+            }
+
+            const lead = [...doc.querySelectorAll("p")]
+
+                .find(p => p.textContent.trim().length > 60)
+
+                ?.textContent || "";
+
+            if (
+                /\b(singer|rapper|soloist|actor|actress|singer-songwriter)\b/i
+                    .test(lead)
+            ) {
+                return "member";
+            }
+
+            if (
+                /\b(boy band|girl group|boy group|music group|pop group)\b/i
+                    .test(lead)
+            ) {
+                return "group";
+            }
+
+            return null;
+        }
+
+        function escapeRegex(text) {
+
+            return text.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+        }
+
+        function clean(text) {
+
+            return String(text)
+                .replace(/\[\d+\]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        async function onlineQuestions(article, mode, knownArtist) {
+
+            const data = await wikipedia({
+
+                action: "parse",
+
+                pageid: article.pageid,
+
+                prop: "text"
+            });
+
+            const doc = new DOMParser()
+
+                .parseFromString(
+                    data.parse?.text || "",
+                    "text/html"
+                );
+
+            const type = detectArticleType(doc);
+
+            if (!type || (mode !== "auto" && mode !== type)) {
+
+                throw new Error(
+                    "This article does not match your selected quiz type."
+                );
+            }
+
+            const subject = data.parse.title.replace(
+                /\s*\([^)]*\)$/,
+                ""
+            );
+
+            const name = knownArtist?.name || subject;
+
+            const source =
+
+                "https://en.wikipedia.org/wiki/" +
+
+                encodeURIComponent(
+                    data.parse.title.replaceAll(" ", "_")
+                );
+
+            const bank = [];
+
+            const blockedNames = [
+
+                ...Object.keys(groups),
+
+                "BTS", "EXO", "BLACKPINK", "TWICE",
+                "ATEEZ", "TXT", "SEVENTEEN", "ENHYPEN",
+                "aespa", "ITZY", "LE SSERAFIM", "NCT"
+            ];
+
+            for (const row of doc.querySelectorAll("table.infobox tr")) {
+
+                const heading =
+                    row.querySelector("th")?.textContent || "";
+
+                if (/member of|associated acts|group/i.test(heading)) {
+
+                    row.querySelectorAll("td a").forEach(link => {
+
+                        blockedNames.push(link.textContent.trim());
+                    });
+                }
+            }
+
+            function isGroupRelated(sentence) {
+
+                if (
+                    /\b(group|groupmates?|band|bandmates?|members?|fandom|fanclub|subunit|agency|company|together|alongside|collaboration|they|their)\b/i
+                        .test(sentence)
+                ) {
+                    return true;
+                }
+
+                return blockedNames.some(group => {
+
+                    if (group.length < 3) return false;
+
+                    return new RegExp(
+
+                        "(^|[^\\p{L}\\p{N}])" +
+
+                        escapeRegex(group) +
+
+                        "(?=$|[^\\p{L}\\p{N}])",
+
+                        "iu"
+
+                    ).test(sentence);
+                });
+            }
+
+            const personalTopics =
+
+                /\b(solo (song|single|album|track|debut)|as a soloist|hobby|hobbies|favorite|favourite|pet|nickname|viral|meme|graduated|studied|ambassador|hosted|starred in)\b/i;
+
+            const ageTopics =
+
+                /\b(born|birthday|birthdate|birth date|birth year|years old|age|aged|birthplace)\b/i;
+
+            const groupTopics =
+
+                /\b(debuted|released|album|single|song|tour|award|festival|concert|formed|fandom|chart)\b/i;
+
+            doc.querySelectorAll(
+                "sup, table, figure, .navbox, .reflist"
+            ).forEach(element => element.remove());
+
+            const paragraphs = [
+                ...doc.querySelectorAll("p")
+            ].slice(0, 60);
+
+            let usedYear = false;
+
+            for (const paragraph of paragraphs) {
+
+                const text = clean(paragraph.textContent);
+
+                const sentences = typeof Intl.Segmenter === "function"
+
+                    ? [...new Intl.Segmenter(
+                        "en",
+                        {granularity: "sentence"}
+                    ).segment(text)].map(item => item.segment)
+
+                    : text.split(/(?<=[.!?])\s+/);
+
+                const titles = [
+
+                    ...paragraph.querySelectorAll("i, em")
+
+                ].map(element => clean(element.textContent))
+
+                    .filter(title =>
+                        title.length > 2 && title.length < 60
+                    );
+
+                for (let sentence of sentences) {
+
+                    sentence = sentence.trim();
+
+                    if (
+                        sentence.length < 25 ||
+                        sentence.length > 230 ||
+                        ageTopics.test(sentence)
+                    ) {
+                        continue;
+                    }
+
+                    if (type === "member") {
+
+                        // Never use standard group trivia.
+
+                        if (isGroupRelated(sentence)) continue;
+
+                        if (!personalTopics.test(sentence)) continue;
+
+                        const beginning = sentence.replace(
+                            /^(In|On|During|By) [^,]{1,35},\s*/i,
+                            ""
+                        );
+
+                        const correctSubject = new RegExp(
+
+                            "^" + escapeRegex(subject) + "(?=\\s|'|’|,)",
+
+                            "i"
+
+                        ).test(beginning);
+
+                        if (!correctSubject) continue;
+
+                    } else {
+
+                        if (!groupTopics.test(sentence)) continue;
+                    }
+
+                    let generated = false;
+
+                    for (const title of titles) {
+
+                        if (!sentence.includes(title)) continue;
+
+                        if (type === "member") {
+
+                            if (!/\bsolo\b/i.test(sentence)) continue;
+
+                            if (isGroupRelated(title)) continue;
+                        }
+
+                        const wrong = type === "member"
+
+                            ? Object.values(soloSongs).flat()
+
+                            : Object.values(groups).flatMap(group =>
+                                group.albums.map(album => album[0])
+                            );
+
+                        const question = makeQuestion(
+
+                            sentence.replace(title, "__________"),
+
+                            title,
+
+                            wrong.filter(option =>
+                                !sentence.includes(option)
+                            ),
+
+                            "hard",
+
+                            type === "member" ? "solo" : "music",
+
+                            source,
+
+                            name,
+
+                            type
+                        );
+
+                        if (question) {
+
+                            bank.push(question);
+
+                            generated = true;
+
+                            break;
+                        }
+                    }
+
+                    // At most one year-based question.
+                    // Birthdays and ages are excluded entirely.
+
+                    if (!generated && !usedYear) {
+
+                        const year =
+                            sentence.match(/\b(19\d{2}|20\d{2})\b/);
+
+                        if (year) {
+
+                            const number = Number(year[0]);
+
+                            const question = makeQuestion(
+
+                                sentence.replace(year[0], "__________"),
+
+                                year[0],
+
+                                [
+                                    number - 2,
+                                    number - 1,
+                                    number + 1,
+                                    number + 2
+                                ].map(String),
+
+                                "hard",
+
+                                "history",
+
+                                source,
+
+                                name,
+
+                                type
+                            );
+
+                            if (question) {
+
+                                bank.push(question);
+
+                                usedYear = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return {name, type, bank};
+        }
+
+        /* =====================================
+           QUESTION HISTORY
+
+           Remembers questions to reduce repetition
+           between different quizzes.
+        ===================================== */
+
+        let history = {};
+
+        try {
+
+            history = JSON.parse(
+
+                localStorage.getItem("biascheck-history") || "{}"
+
+            ) || {};
+
+        } catch {
+
+            history = {};
+        }
+
+        function rememberQuestion(question) {
+
+            const key = normalize(question.subject);
+
+            const old = Array.isArray(history[key])
+
+                ? history[key]
+
+                : [];
+
+            history[key] = [
+
+                ...old.filter(id => id !== question.id),
+
+                question.id
+
+            ].slice(-300);
+
+            try {
+
+                localStorage.setItem(
+
+                    "biascheck-history",
+
+                    JSON.stringify(history)
+                );
+
+            } catch {
+
+                // Game still works without local storage.
+            }
+        }
+
+        /* =====================================
+           SELECT UNIQUE, VARIED QUESTIONS
+        ===================================== */
+
+        function selectQuestions(
+            bank,
+            name,
+            type,
+            count,
+            difficulty
+        ) {
+
+            const seen = new Set();
+
+            let pool = shuffle(bank.filter(Boolean))
+
+                .filter(question => {
+
+                    if (question.type !== type) return false;
+
+                    if (
+                        normalize(question.subject) !== normalize(name)
+                    ) {
+                        return false;
+                    }
+
+                    if (question.category === "age") return false;
+
+                    if (seen.has(question.id)) return false;
+
+                    seen.add(question.id);
+
+                    return true;
+                });
+
+            const old = history[normalize(name)] || [];
+
+            const chosen = [];
+
+            const categories = {};
+
+            const answers = {};
+
+            while (chosen.length < count && pool.length) {
+
+                let available = pool.filter(
+                    question => !old.includes(question.id)
+                );
+
+                if (available.length === 0) {
+                    available = pool;
+                }
+
+                function rank(question) {
+
+                    const levelDifference = Math.abs(
+
+                        levels[question.difficulty] -
+
+                        levels[difficulty]
+                    );
+
+                    const categoryPenalty =
+
+                        (categories[question.category] || 0) * 3;
+
+                    const answerPenalty =
+
+                        (answers[normalize(question.correct)] || 0) * 3;
+
+                    const memeBonus =
+
+                        type === "member" &&
+
+                        ["funny", "meme"].includes(question.category)
+
+                            ? -2
+
+                            : 0;
+
+                    return (
+
+                        levelDifference * 4 +
+
+                        categoryPenalty +
+
+                        answerPenalty +
+
+                        memeBonus
+                    );
+                }
+
+                available.sort((a, b) => rank(a) - rank(b));
+
+                const selected = available[0];
+
+                chosen.push(selected);
+
+                categories[selected.category] =
+
+                    (categories[selected.category] || 0) + 1;
+
+                const answerKey = normalize(selected.correct);
+
+                answers[answerKey] =
+
+                    (answers[answerKey] || 0) + 1;
+
+                pool = pool.filter(
+                    question => question.id !== selected.id
+                );
+            }
+
+            return chosen;
+        }
+
+        /* =====================================
+           BUILD THE QUIZ
+        ===================================== */
+
+        function notice(title, message, continueAction = null) {
+
+            $("noticeTitle").textContent = title;
+
+            $("noticeMessage").textContent = message;
+
+            $("continueButton").classList.toggle(
+
+                "hidden",
+
+                !continueAction
+            );
+
+            $("continueButton").onclick = continueAction;
+
+            showScreen("notice");
+        }
+
+        function finishBuilding(bank, name, type, count, difficulty) {
+
+            applyTheme(name);
+
+            const selected = selectQuestions(
+                bank,
+                name,
+                type,
+                count,
+                difficulty
+            );
+
+            if (!selected.length) {
+
+                notice(
+
+                    "No reliable questions found",
+
+                    "Try entering a more specific artist name. " +
+                    "Member quizzes will never be filled with unrelated group questions."
+                );
+
+                return;
+            }
+
+            const start = () => startQuiz(
+                selected,
+                name,
+                difficulty
+            );
+
+            if (selected.length < count) {
+
+                notice(
+
+                    `${selected.length} unique questions found`,
+
+                    `You requested ${count}, but only ` +
+                    `${selected.length} reliable questions were found. ` +
+                    `You can play the shorter quiz or choose another artist.`,
+
+                    start
+                );
+
+            } else {
+
+                start();
+            }
+        }
+
+        $("setupForm").addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            controller?.abort();
+
+            controller = new AbortController();
+
+            const version = ++buildVersion;
+
+            const input = $("topic").value.trim();
+
+            if (!input) return;
+
+            const difficulty = $("difficulty").value;
+
+            const mode = $("mode").value;
+
+            const count = Math.max(
+
+                1,
+
+                Math.min(
+                    30,
+                    Math.floor(Number($("questionCount").value) || 10)
+                )
+            );
+
+            const artist = detectArtist(input);
+
+            const type = mode === "auto"
+
+                ? artist?.type || "auto"
+
+                : mode;
+
+            applyTheme(artist?.name || input);
+
+            if (
+                artist &&
+                type !== "auto" &&
+                artist.type !== type
+            ) {
+
+                notice(
+
+                    "Check your quiz type",
+
+                    "The artist you entered is a " + artist.type +
+                    ". Select the matching quiz type or automatic detection."
+                );
+
+                return;
+            }
+
+            let bank = [];
+
+            if (artist?.type === "member") {
+
+                bank = generateMemberQuestions(artist.name);
+
+            } else if (artist?.type === "group") {
+
+                bank = generateGroupQuestions(artist.name);
+            }
+
+            if (artist && bank.length >= count) {
+
+                finishBuilding(
+                    bank,
+                    artist.name,
+                    artist.type,
+                    count,
+                    difficulty
+                );
+
+                return;
+            }
+
+            $("loadingMessage").textContent =
+
+                `Searching for unique facts about ${input}...`;
+
+            showScreen("loading");
+
+            const active = controller;
+
+            const timeout = setTimeout(
+
+                () => active.abort(),
+
+                12000
+            );
+
+            try {
+
+                const articles = await findArticles(
+
+                    artist?.type === "member"
+
+                        ? `${artist.name} ${artist.group}`
+
+                        : input
+                );
+
+                if (version !== buildVersion) return;
+
+                const exact = articles.filter(article =>
+
+                    normalize(
+                        article.title.replace(/\s*\([^)]*\)$/, "")
+                    ) === normalize(artist?.name || input)
+                );
+
+                async function useArticle(article) {
+
+                    if (version !== buildVersion) return;
+
+                    const attempt = controller;
+
+                    const articleTimeout = setTimeout(
+                        () => attempt.abort(),
+                        12000
+                    );
+
+                    showScreen("loading");
+
+                    try {
+
+                        const online = await onlineQuestions(
+                            article,
+                            type,
+                            artist
+                        );
+
+                        if (version !== buildVersion) return;
+
+                        finishBuilding(
+
+                            [...bank, ...online.bank],
+
+                            online.name,
+
+                            online.type,
+
+                            count,
+
+                            difficulty
+                        );
+
+                    } catch (error) {
+
+                        if (version !== buildVersion) return;
+
+                        if (artist && bank.length) {
+
+                            finishBuilding(
+                                bank,
+                                artist.name,
+                                artist.type,
+                                count,
+                                difficulty
+                            );
+
+                        } else {
+
+                            notice(
+                                "Unable to generate questions",
+                                error.message
+                            );
+                        }
+
+                    } finally {
+
+                        clearTimeout(articleTimeout);
+                    }
+                }
+
+                if (exact.length === 1) {
+
+                    await useArticle(exact[0]);
+
+                } else if (artist && bank.length) {
+
+                    // Never substitute a group biography
+                    // for a known member's biography.
+
+                    finishBuilding(
+                        bank,
+                        artist.name,
+                        artist.type,
+                        count,
+                        difficulty
+                    );
+
+                } else if (articles.length) {
+
+                    $("artistOptions").replaceChildren();
+
+                    articles.forEach(article => {
+
+                        const button =
+                            document.createElement("button");
+
+                        button.className = "artist-button";
+
+                        button.textContent = article.title;
+
+                        button.onclick = () => useArticle(article);
+
+                        $("artistOptions").appendChild(button);
+                    });
+
+                    showScreen("artistSelection");
+
+                } else {
+
+                    notice(
+
+                        "Artist not found",
+
+                        "Try entering the idol's full stage name."
+                    );
+                }
+
+            } catch {
+
+                if (version !== buildVersion) return;
+
+                if (artist && bank.length) {
+
+                    finishBuilding(
+                        bank,
+                        artist.name,
+                        artist.type,
+                        count,
+                        difficulty
+                    );
+
+                } else {
+
+                    notice(
+
+                        "Could not load artist information",
+
+                        "Check your internet connection or try a built-in artist."
+                    );
+                }
+
+            } finally {
+
+                clearTimeout(timeout);
+            }
+        });
+
+        /* =====================================
+           GAME VARIABLES
+        ===================================== */
+
+        let game = null;
+
+        let round = [];
+
+        let index = 0;
+
+        let points = 0;
+
+        let firstScore = 0;
+
+        let correctBefore = 0;
+
+        let retryCorrect = 0;
+
+        let missed = [];
+
+        let retryMode = false;
+
+        let locked = false;
+
+        let elapsed = 0;
+
+        let startedAt = null;
+
+        let ticker = null;
+
+        /* =====================================
+           TIMER
+        ===================================== */
+
+        function formatTime(ms) {
+
+            const seconds = Math.floor(ms / 1000);
+
+            const minutes = Math.floor(seconds / 60);
+
+            return String(minutes).padStart(2, "0") +
+
+                ":" +
+
+                String(seconds % 60).padStart(2, "0");
+        }
+
+        function currentTime() {
+
+            return elapsed + (
+
+                startedAt === null
+
+                    ? 0
+
+                    : performance.now() - startedAt
+            );
+        }
+
+        function updateTimer() {
+
+            $("timer").textContent = formatTime(currentTime());
+        }
+
+        function stopTimer() {
+
+            if (startedAt !== null) {
+
+                elapsed += performance.now() - startedAt;
+
+                startedAt = null;
+            }
+
+            updateTimer();
+        }
+
+        /* =====================================
+           CONFETTI FUNCTION
+        ===================================== */
+
+        function confetti(x, y, amount = 22) {
+
+            if (
+                window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches
+            ) {
+                return;
+            }
+
+            const colors = [
+                "var(--accent)",
+                "var(--accent2)",
+                "#ffffff",
+                "#ffe18a",
+                "#90ffb8"
+            ];
+
+            for (let i = 0; i < amount; i++) {
+
+                const piece = document.createElement("div");
+
+                piece.className = "confetti";
+
+                piece.style.left = `${x}px`;
+
+                piece.style.top = `${y}px`;
+
+                piece.style.background =
+                    colors[i % colors.length];
+
+                const angle = i / amount * Math.PI * 2;
+
+                const distance = 60 + Math.random() * 120;
+
+                piece.style.setProperty(
+
+                    "--dx",
+
+                    `${Math.cos(angle) * distance}px`
+                );
+
+                piece.style.setProperty(
+
+                    "--dy",
+
+                    `${Math.sin(angle) * distance + 30}px`
+                );
+
+                piece.style.setProperty(
+
+                    "--rotation",
+
+                    `${Math.random() * 360}deg`
+                );
+
+                document.body.appendChild(piece);
+
+                setTimeout(() => piece.remove(), 1000);
+            }
+        }
+
+        /* =====================================
+           START GAME
+        ===================================== */
+
+        function startQuiz(questions, name, difficulty) {
+
+            clearInterval(ticker);
+
+            game = {
+
+                name,
+
+                difficulty,
+
+                questions: questions.map(question => ({
+
+                    ...question,
+
+                    options: shuffle(question.options)
+                })),
+
+                firstAnswers: new Map(),
+
+                retryAnswers: new Map()
+            };
+
+            round = [...game.questions];
+
+            index = 0;
+
+            points = 0;
+
+            firstScore = 0;
+
+            correctBefore = 0;
+
+            retryCorrect = 0;
+
+            retryMode = false;
+
+            missed = [];
+
+            elapsed = 0;
+
+            startedAt = null;
+
+            $("quizTitle").textContent = name;
+
+            applyTheme(name);
+
+            showScreen("quiz");
+
+            displayQuestion();
+
+            ticker = setInterval(updateTimer, 200);
+        }
+
+        /* =====================================
+           DISPLAY A QUESTION
+        ===================================== */
+
+        function displayQuestion() {
+
+            const question = round[index];
+
+            if (!question) {
+
+                finishRound();
+
+                return;
+            }
+
+            locked = false;
+
+            $("roundLabel").textContent = retryMode
+
+                ? "RETRY ROUND"
+
+                : "FIRST ROUND";
+
+            $("progress").textContent =
+
+                `${index + 1} / ${round.length}`;
+
+            $("progressFill").style.width =
+
+                `${index / round.length * 100}%`;
+
+            $("score").textContent = points.toLocaleString();
+
+            $("questionText").textContent = question.text;
+
+            $("feedback").textContent = "";
+
+            $("feedback").className = "";
+
+            $("sourceLink").classList.add("hidden");
+
+            $("nextButton").classList.add("hidden");
+
+            $("answers").replaceChildren();
+
+            shuffle(question.options).forEach((option, i) => {
+
+                const button = document.createElement("button");
+
+                button.className = "answer-button";
+
+                button.dataset.answer = option;
+
+                const letter = document.createElement("span");
+
+                letter.className = "answer-letter";
+
+                letter.textContent = "ABCD"[i];
+
+                const label = document.createElement("span");
+
+                label.textContent = option;
+
+                button.append(letter, label);
+
+                button.onclick = () => answerQuestion(
+                    option,
+                    button
+                );
+
+                $("answers").appendChild(button);
+            });
+
+            startedAt = performance.now();
+
+            updateTimer();
+        }
+
+        /* =====================================
+           CHECK ANSWER AND UPDATE SCORE
+        ===================================== */
+
+        function answerQuestion(answer, button) {
+
+            if (locked) return;
+
+            locked = true;
+
+            stopTimer();
+
+            const question = round[index];
+
+            const correct = answer === question.correct;
+
+            const attempt = {
+                answer,
+                correct
+            };
+
+            if (retryMode) {
+
+                game.retryAnswers.set(question.id, attempt);
+
+            } else {
+
+                game.firstAnswers.set(question.id, attempt);
+            }
+
+            [...$("answers").children].forEach(option => {
+
+                option.disabled = true;
+
+                if (option.dataset.answer === question.correct) {
+
+                    option.classList.add("correct");
+                }
+            });
+
+            if (correct) {
+
+                points += CORRECT_POINTS;
+
+                $("feedback").textContent =
+                    "Correct! +300 points ✦";
+
+                $("feedback").className = "green";
+
+                if (retryMode) {
+
+                    retryCorrect++;
+
+                } else {
+
+                    correctBefore++;
+                }
+
+                const rect = button.getBoundingClientRect();
+
+                confetti(
+
+                    rect.left + rect.width / 2,
+
+                    rect.top + rect.height / 2
+                );
+
+                $("score").classList.remove("score-pop");
+
+                void $("score").offsetWidth;
+
+                $("score").classList.add("score-pop");
+
+            } else {
+
+                points += WRONG_POINTS;
+
+                button.classList.add("wrong");
+
+                $("feedback").textContent =
+
+                    `Incorrect! −200 points. Correct answer: ${question.correct}`;
+
+                $("feedback").className = "red";
+
+                if (!retryMode) {
+
+                    missed.push(question);
+                }
+            }
+
+            rememberQuestion(question);
+
+            $("score").textContent = points.toLocaleString();
+
+            $("progressFill").style.width =
+
+                `${(index + 1) / round.length * 100}%`;
+
+            if (question.source?.startsWith("https://")) {
+
+                $("sourceLink").href = question.source;
+
+                $("sourceLink").classList.remove("hidden");
+            }
+
+            $("nextButton").classList.remove("hidden");
+
+            $("nextButton").textContent =
+
+                index + 1 === round.length
+
+                    ? "Finish Round →"
+
+                    : "Next Question →";
+        }
+
+        $("nextButton").addEventListener("click", () => {
+
+            if (!locked) return;
+
+            index++;
+
+            if (index >= round.length) {
+
+                finishRound();
+
+            } else {
+
+                displayQuestion();
+            }
+        });
+
+        /* =====================================
+           FIRST ROUND COMPLETE
+        ===================================== */
+
+        function finishRound() {
+
+            stopTimer();
+
+            if (retryMode) {
+
+                showResults();
+
+                return;
+            }
+
+            firstScore = points;
+
+            if (missed.length === 0) {
+
+                showResults();
+
+                return;
+            }
+
+            $("retrySummary").textContent =
+
+                `You got ${correctBefore} out of ` +
+
+                `${game.questions.length} questions correct. ` +
+
+                `Your score is ${points.toLocaleString()} points. ` +
+
+                `Want to retry your ${missed.length} incorrect answers?`;
+
+            showScreen("retryScreen");
+        }
+
+        /* =====================================
+           RETRY WRONG ANSWERS
+        ===================================== */
+
+        $("retryButton").addEventListener("click", () => {
+
+            retryMode = true;
+
+            round = shuffle(missed);
+
+            index = 0;
+
+            retryCorrect = 0;
+
+            showScreen("quiz");
+
+            displayQuestion();
+        });
+
+        $("skipRetryButton").addEventListener(
+            "click",
+            showResults
+        );
+
+        /* =====================================
+           FINAL RESULTS
+        ===================================== */
+
+        function showResults() {
+
+            stopTimer();
+
+            clearInterval(ticker);
+
+            const total = game.questions.length;
+
+            const correctAfter = correctBefore + retryCorrect;
+
+            const accuracy = Math.round(
+                correctAfter / total * 100
+            );
+
+            const difference = points - firstScore;
+
+            $("resultTopic").textContent =
+
+                `${game.name} · ${game.difficulty.toUpperCase()}`;
+
+            $("finalScore").textContent =
+                points.toLocaleString();
+
+            $("beforeCorrect").textContent =
+
+                `${correctBefore} / ${total}`;
+
+            $("afterCorrect").textContent =
+
+                `${correctAfter} / ${total}`;
+
+            $("finalTime").textContent =
+
+                formatTime(elapsed);
+
+            $("accuracy").textContent =
+
+                `Final accuracy: ${accuracy}%`;
+
+            $("scoreDifference").textContent =
+
+                `First round: ${firstScore.toLocaleString()} points` +
+
+                ` · Retry: ${difference >= 0 ? "+" : ""}${difference}`;
+
+            $("reviewAnswers").replaceChildren();
+
+            game.questions.forEach((question, i) => {
+
+                const first =
+                    game.firstAnswers.get(question.id);
+
+                const retry =
+                    game.retryAnswers.get(question.id);
+
+                const item = document.createElement("div");
+
+                item.className = "review-item";
+
+                const title = document.createElement("strong");
+
+                title.textContent =
+
+                    `${i + 1}. ${question.text}`;
+
+                const firstAnswer = document.createElement("p");
+
+                firstAnswer.textContent =
+
+                    `Your first answer: ${first?.answer || "Not answered"}`;
+
+                firstAnswer.className = first?.correct
+
+                    ? "green"
+
+                    : "red";
+
+                const correctAnswer = document.createElement("p");
+
+                correctAnswer.textContent =
+
+                    `Correct answer: ${question.correct}`;
+
+                item.append(title, firstAnswer);
+
+                if (retry) {
+
+                    const retryAnswer = document.createElement("p");
+
+                    retryAnswer.textContent =
+
+                        `Your retry answer: ${retry.answer}`;
+
+                    retryAnswer.className = retry.correct
+
+                        ? "green"
+
+                        : "red";
+
+                    item.appendChild(retryAnswer);
+                }
+
+                item.appendChild(correctAnswer);
+
+                if (question.source?.startsWith("https://")) {
+
+                    const source = document.createElement("a");
+
+                    source.href = question.source;
+
+                    source.target = "_blank";
+
+                    source.rel = "noopener noreferrer";
+
+                    source.textContent = "Source ↗";
+
+                    item.appendChild(source);
+                }
+
+                $("reviewAnswers").appendChild(item);
+            });
+
+            showScreen("results");
+
+            confetti(
+
+                window.innerWidth / 2,
+
+                window.innerHeight / 3,
+
+                45
+            );
+        }
+
+        /* =====================================
+           RESTART QUIZ
+        ===================================== */
+
+        function returnHome() {
+
+            buildVersion++;
+
+            controller?.abort();
+
+            clearInterval(ticker);
+
+            startedAt = null;
+
+            game = null;
+
+            applyTheme($("topic").value);
+
+            showScreen("setup");
+        }
+
+        document.querySelectorAll(".home-button")
+            .forEach(button => {
+
+                button.addEventListener(
+                    "click",
+                    returnHome
+                );
+            });
+
+        $("playAgainButton").addEventListener("click", () => {
+
+            if (!game) return;
+
+            startQuiz(
+
+                shuffle(game.questions),
+
+                game.name,
+
+                game.difficulty
+            );
+        });
+
+    </script>
+
+</body>
+</html>
